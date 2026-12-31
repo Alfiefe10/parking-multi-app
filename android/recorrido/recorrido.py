@@ -67,6 +67,22 @@ for step in range(12):
     time.sleep(1)
 find("Ir al coche", wait=60)
 shot("3-coche")
+
+# Las coordenadas guardadas, que se ven al enviarlas, tienen que ser las del emulador.
+tap("Enviar")
+time.sleep(3)
+shared = " ".join(n.get("text") or "" for n in screen())
+shot("3b-enviar")
+adb("shell", "input", "keyevent", "BACK")
+point = re.search(r"(-?\d+\.\d+),(-?\d+\.\d+)", shared)
+if not point:
+    sys.exit(f"No se ven las coordenadas al enviar: {shared}")
+lat, lon = map(float, point.groups())
+print(f"Guardado en {lat}, {lon}")
+if abs(lat - 40.4168) > 0.0005 or abs(lon + 3.7038) > 0.0005:
+    print(adb("shell", "dumpsys", "location")[:6000])
+    sys.exit("La posición guardada no es la del emulador")
+
 tap("Detalles")
 tap("−2")
 tap("Guardar")

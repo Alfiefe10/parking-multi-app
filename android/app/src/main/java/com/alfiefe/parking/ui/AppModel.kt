@@ -155,6 +155,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
                 val start = now()
                 val capture = app.locator.measure(start)
                 val saved = parkings.parkHere(carId, capture.best, start) ?: return@launch
+                app.log.add("${saved.car.name}, a mano: ${saved.parking.place} de ${capture.fixes.size} posiciones")
                 saved.parking.place?.let { _here.value = it }
                 app.findStreet(saved.parking)
             } finally {

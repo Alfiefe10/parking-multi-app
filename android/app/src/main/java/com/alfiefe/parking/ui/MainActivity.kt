@@ -45,17 +45,18 @@ private fun Screens(model: AppModel) {
     val stack by model.stack.collectAsStateWithLifecycle()
     val cars by model.cars.collectAsStateWithLifecycle()
     val list = cars ?: return
-    BackHandler(enabled = stack.isNotEmpty()) { model.back() }
+    val screen = stack.lastOrNull()
+    val opened = (screen as? Screen.OneCar)?.let { open -> list.firstOrNull { it.car.id == open.carId } }
+    // Con un solo coche no hay nada que elegir: su pantalla es el inicio.
+    val only = list.singleOrNull()
+    val atHome = screen == null || (screen is Screen.OneCar && only != null)
+    BackHandler(enabled = !atHome) { model.back() }
 
-    when (val screen = stack.lastOrNull()) {
-        Screen.AddCar -> AddCarScreen(model)
-        Screen.Settings -> SettingsScreen(model)
-        is Screen.OneCar -> {
-            val car = list.firstOrNull { it.car.id == screen.carId }
-            if (car != null) CarScreen(model, car, isHome = false) else CarsScreen(model, list)
-        }
-
-        // Con un solo coche no hay nada que elegir.
-        null -> if (list.size == 1) CarScreen(model, list.single(), isHome = true) else CarsScreen(model, list)
+    when {
+        screen == Screen.AddCar -> AddCarScreen(model)
+        screen == Screen.Settings -> SettingsScreen(model)
+        only != null -> CarScreen(model, only, isHome = true)
+        opened != null -> CarScreen(model, opened, isHome = false)
+        else -> CarsScreen(model, list)
     }
 }
