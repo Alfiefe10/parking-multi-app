@@ -116,3 +116,8 @@ extension Int64 {
 
     var date: Date { Date(timeIntervalSince1970: Double(self) / 1000) }
 }
+
+// Los datos del núcleo no cambian una vez creados: pueden pasar entre hilos.
+extension Place: @unchecked @retroactive Sendable {}
+extension Parking: @unchecked @retroactive Sendable {}
+extension Car: @unchecked @retroactive Sendable {}

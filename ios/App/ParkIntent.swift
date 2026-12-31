@@ -9,7 +9,7 @@ struct CarEntity: AppEntity {
     let id: String
     let name: String
 
-    var displayRepresentation: DisplayRepresentation { "\(name)" }
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
 }
 
 struct CarQuery: EntityQuery {
