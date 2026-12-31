@@ -9,7 +9,9 @@ val keystore: String? = System.getenv("KEYSTORE_FILE")
 
 android {
     namespace = "com.alfiefe.parking"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         // No se cambia nunca: es el de las instalaciones que ya existen.
