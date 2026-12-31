@@ -2,6 +2,7 @@
 
     python android/recorrido/recorrido.py app.apk capturas/
 """
+import os
 import re
 import subprocess
 import sys
@@ -183,6 +184,53 @@ while auto_backup() == first:
         sys.exit("La copia automática no se ha puesto al día")
     time.sleep(5)
 print("Copia automática al día")
+
+# Bajarse del coche con la app cerrada. El Ibiza de la copia tiene un Bluetooth inventado.
+sdk = Path(os.environ["ANDROID_HOME"])
+newest = lambda pattern: str(max(sdk.glob(pattern), key=lambda p: [int(n) for n in re.findall(r"\d+", p.parts[-2])]))
+source = Path(__file__).with_name("Aviso.java")
+subprocess.run(["javac", "--release", "17", "-cp", newest("platforms/*/android.jar"), "-d", str(out / "aviso"), str(source)], check=True)
+subprocess.run([newest("build-tools/*/d8"), "--min-api", "31", "--output", str(out), str(out / "aviso" / "Aviso.class")], check=True)
+adb("push", str(out / "classes.dex"), "/data/local/tmp/aviso.dex")
+LOG = f"/sdcard/Android/data/{PACKAGE}/files/registro.txt"
+
+
+def car(event):
+    print(adb("shell", "CLASSPATH=/data/local/tmp/aviso.dex", "app_process", "/", "Aviso", PACKAGE, event, "AA:BB:CC:DD:EE:FF", "2>&1"))
+
+
+def wait_log(text, times=1, wait=70):
+    """Espera a que la app lo apunte, moviendo un poco el GPS: el emulador solo da posición cuando se le manda."""
+    limit = time.time() + wait
+    while time.time() < limit:
+        adb("emu", "geo", "fix", "-3.6900", f"{40.4300 + (time.time() % 10) * 1e-6:.6f}")
+        log = adb("shell", "cat", LOG)
+        if log.count(text) >= times:
+            return
+        time.sleep(1)
+    sys.exit(f"La app no ha apuntado «{text}»:\n{log[-3000:]}\n{adb('logcat', '-d', '-b', 'crash')[-3000:]}")
+
+
+adb("shell", "input", "keyevent", "HOME")
+time.sleep(2)
+adb("shell", "am", "kill", PACKAGE)
+time.sleep(1)
+print("Proceso antes del aviso:", adb("shell", "pidof", PACKAGE).strip() or "ninguno")
+car("ACL_DISCONNECTED")
+wait_log("Ibiza: CONFIRMED")
+if "Ibiza" not in adb("shell", "dumpsys", "notification", "--noredact"):
+    sys.exit("No ha salido el aviso de aparcamiento guardado")
+print("Guardado solo, con la app cerrada")
+
+# Era un corte: el coche vuelve a conectar enseguida. Y luego sí se aparca.
+car("ACL_CONNECTED")
+wait_log("era un corte, anulo lo guardado")
+car("ACL_DISCONNECTED")
+wait_log("Ibiza: CONFIRMED", times=2)
+print("Un corte se anula y el aparcamiento de después se guarda")
+print(adb("shell", "tail", "-n", "60", LOG))
+adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/com.alfiefe.parking.ui.MainActivity")
+shot("8-aparcado-solo")
 
 crash = adb("logcat", "-d", "-b", "crash")
 if PACKAGE in crash:
