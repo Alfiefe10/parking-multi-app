@@ -19,6 +19,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("calles", legacy.getBoolean("direccion_y_mapa", true))
         set(value) = prefs.edit { putBoolean("calles", value) }
 
+    /** Ya ha pasado por la pantalla de permisos, los haya dado o no. */
+    var setupSeen: Boolean
+        get() = prefs.getBoolean("permisos_vistos", false)
+        set(value) = prefs.edit { putBoolean("permisos_vistos", value) }
+
     // --- Copia automática ---
 
     val backupFolder: Uri? get() = prefs.getString("copia_carpeta", null)?.let(Uri::parse)

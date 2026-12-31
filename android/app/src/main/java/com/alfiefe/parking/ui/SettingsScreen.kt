@@ -42,6 +42,7 @@ fun SettingsScreen(model: AppModel) {
     Page(model, stringResource(R.string.settings)) {
         Section(R.string.auto_title)
         problem?.let { ProblemCard(model, it) } ?: Text(stringResource(R.string.auto_ok))
+        TextButton(onClick = model::openSetup) { Text(stringResource(R.string.see_permissions)) }
 
         Section(R.string.my_sites)
         Explanation(R.string.my_sites_text)

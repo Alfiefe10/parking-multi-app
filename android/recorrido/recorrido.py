@@ -50,10 +50,23 @@ def shot(name):
 
 
 print(adb("install", "-r", apk))
-for permission in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "ACCESS_BACKGROUND_LOCATION", "BLUETOOTH_CONNECT", "POST_NOTIFICATIONS"):
-    adb("shell", "pm", "grant", PACKAGE, f"android.permission.{permission}")
 adb("emu", "geo", "fix", "-3.7038", "40.4168")
 adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/com.alfiefe.parking.ui.MainActivity")
+
+# Los permisos, como los da una persona: un botón y van saliendo seguidos.
+find("Antes de empezar")
+shot("0-permisos")
+tap("Dar permisos")
+tap("Allow")  # dispositivos cercanos
+tap("While using the app")
+tap("Abrir el permiso")
+tap("Allow all the time")
+adb("shell", "input", "keyevent", "BACK")
+tap("Allow")  # notificaciones
+find("Let app always run in background?")
+shot("0-bateria")
+tap("Allow")
+tap("Empezar")
 
 find("Aparca y olvídate")
 shot("1-bienvenida")

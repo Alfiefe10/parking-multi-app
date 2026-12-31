@@ -9,6 +9,7 @@ import android.bluetooth.BluetoothManager
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.alfiefe.parking.BuildConfig
@@ -44,7 +45,7 @@ sealed interface Screen {
 }
 
 /** Qué falta para que la app guarde sola. */
-enum class Problem { LOCATION, ALWAYS, BLUETOOTH, LOCATION_OFF, NOTIFICATIONS }
+enum class Problem { BLUETOOTH, LOCATION, ALWAYS, LOCATION_OFF, NOTIFICATIONS, BATTERY }
 
 /** Un mensaje breve al pie, con un botón para deshacer si procede. */
 class Message(val text: String, val undo: (suspend () -> Unit)? = null)
@@ -63,6 +64,14 @@ class AppModel(application: Application) : AndroidViewModel(application) {
 
     private val _problem = MutableStateFlow<Problem?>(null)
     val problem = _problem.asStateFlow()
+
+    /** Todo lo que falta, tenga ya coche o no. Null hasta que se mira. */
+    private val _missing = MutableStateFlow<List<Problem>?>(null)
+    val missing = _missing.asStateFlow()
+
+    /** La pantalla que pide los permisos de una vez. */
+    private val _setup = MutableStateFlow(false)
+    val setup = _setup.asStateFlow()
 
     private val _message = MutableStateFlow<Message?>(null)
     val message = _message.asStateFlow()
@@ -92,16 +101,29 @@ class AppModel(application: Application) : AndroidViewModel(application) {
             app.ready()
             val automatic = parkings.allCars().any { it.links.isNotEmpty() }
             val bluetooth = parkings.allCars().any { car -> car.links.any { it.kind == LinkKind.BLUETOOTH } }
-            _problem.value = when {
-                !automatic -> null
-                bluetooth && !granted(BLUETOOTH_CONNECT) -> Problem.BLUETOOTH
-                !app.locator.allowed -> Problem.LOCATION
-                !app.locator.allowedAlways -> Problem.ALWAYS
-                !app.locator.isOn -> Problem.LOCATION_OFF
-                Build.VERSION.SDK_INT >= 33 && !granted(POST_NOTIFICATIONS) -> Problem.NOTIFICATIONS
-                else -> null
-            }
+            val missing = missing()
+            _missing.value = missing
+            _problem.value = missing.firstOrNull { automatic && (bluetooth || it != Problem.BLUETOOTH) }
+            if (missing.isNotEmpty() && !app.settings.setupSeen) _setup.value = true
         }
+    }
+
+    private fun missing(): List<Problem> = buildList {
+        if (!granted(BLUETOOTH_CONNECT)) add(Problem.BLUETOOTH)
+        if (!app.locator.allowed) add(Problem.LOCATION)
+        if (!app.locator.allowedAlways) add(Problem.ALWAYS)
+        if (!app.locator.isOn) add(Problem.LOCATION_OFF)
+        if (Build.VERSION.SDK_INT >= 33 && !granted(POST_NOTIFICATIONS)) add(Problem.NOTIFICATIONS)
+        if (app.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(app.packageName) == false) add(Problem.BATTERY)
+    }
+
+    fun openSetup() {
+        _setup.value = true
+    }
+
+    fun closeSetup() {
+        app.settings.setupSeen = true
+        _setup.value = false
     }
 
     fun granted(permission: String) = app.checkSelfPermission(permission) == PERMISSION_GRANTED

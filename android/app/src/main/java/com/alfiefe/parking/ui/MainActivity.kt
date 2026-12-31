@@ -49,7 +49,14 @@ class MainActivity : ComponentActivity() {
 private fun Screens(model: AppModel) {
     val stack by model.stack.collectAsStateWithLifecycle()
     val cars by model.cars.collectAsStateWithLifecycle()
+    val missing by model.missing.collectAsStateWithLifecycle()
+    val setup by model.setup.collectAsStateWithLifecycle()
     val list = cars ?: return
+    val pending = missing ?: return
+    if (setup) {
+        SetupScreen(model, pending)
+        return
+    }
     val screen = stack.lastOrNull()
     val opened = (screen as? Screen.OneCar)?.let { open -> list.firstOrNull { it.car.id == open.carId } }
     // Con un solo coche no hay nada que elegir: su pantalla es el inicio.
