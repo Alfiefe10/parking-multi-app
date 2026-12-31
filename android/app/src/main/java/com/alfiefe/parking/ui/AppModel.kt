@@ -192,6 +192,10 @@ class AppModel(application: Application) : AndroidViewModel(application) {
 
     // --- Ajustes ---
 
+    val autoBackup = app.autoBackup.state
+
+    fun setBackupFolder(tree: Uri?) = launch { app.autoBackup.setFolder(tree) }
+
     fun setStreetNames(on: Boolean) {
         app.settings.streetNames = on
         _streetNames.value = on
@@ -223,6 +227,7 @@ class AppModel(application: Application) : AndroidViewModel(application) {
                 file.delete()
             }
         }
+        app.log.add("Copia importada: $result")
         // Lo restaurado se ve en la lista de coches.
         if (result is Restored.Done) _stack.value = emptyList()
         _message.value = Message(

@@ -25,7 +25,7 @@
     <string name="welcome_title">Aparca y olvídate</string>
     <string name="welcome_text">Cuando el móvil se separe del coche, apunto dónde está. Sin cuenta: los datos se quedan en tu móvil.</string>
     <string name="add_my_car">Añadir mi coche</string>
-    <string name="restore_backup">Restaurar una copia</string>
+    <string name="restore_backup">Importar una copia</string>
 
     <!-- Coche -->
     <string name="details">Detalles</string>
@@ -88,8 +88,16 @@
     <string name="street_names">Nombre de la calle</string>
     <string name="street_names_text">Pregunta la calle por internet. Para eso, la posición del coche sale de tu móvil.</string>
     <string name="backup">Copia de seguridad</string>
-    <string name="make_backup">Guardar una copia</string>
+    <string name="make_backup">Exportar una copia</string>
     <string name="backup_done">Copia guardada</string>
+    <string name="auto_backup">Copia automática</string>
+    <string name="auto_backup_text">Elige una carpeta y la copia se guarda sola cada vez que algo cambia. Se quedan las %1$d últimas, una por día.</string>
+    <string name="auto_backup_folder">En «%1$s»</string>
+    <string name="auto_backup_last">Última: %1$s</string>
+    <string name="auto_backup_failed">No se ha podido guardar. Elige la carpeta otra vez.</string>
+    <string name="choose_folder">Elegir carpeta</string>
+    <string name="change_folder">Cambiar carpeta</string>
+    <string name="turn_off">Desactivar</string>
     <string name="backup_failed">No se ha podido guardar la copia</string>
     <string name="restored">Restaurado. Coches: %1$d. Aparcamientos: %2$d.</string>
     <string name="restored_unlinked">Vuelven sin su Bluetooth, porque ahora es de otro coche: %1$s</string>

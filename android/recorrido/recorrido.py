@@ -30,7 +30,7 @@ def find(label, wait=20):
     limit = time.time() + wait
     while time.time() < limit:
         for node in screen():
-            if label in (node.get("text"), node.get("content-desc")):
+            if label.lower() in ((node.get("text") or "").lower(), (node.get("content-desc") or "").lower()):
                 return node
         time.sleep(1)
     shot("fallo")
@@ -128,6 +128,42 @@ print(adb("shell", "ls", "-lZ", f"{cache}/registro", "2>&1"))
 share(f"content://{PACKAGE}.fileprovider/registro/copia.zip")
 find("Ibiza")
 shot("6-restaurada")
+
+# Copia automática a una carpeta elegida: la primera al elegirla y otra al cambiar algo.
+adb("shell", "mkdir", "-p", "/sdcard/Backups")
+tap("Ajustes")
+tap("Elegir carpeta")
+tap("Backups")
+tap("Use this folder")
+tap("Allow")
+find("En «Backups»")
+time.sleep(3)
+shot("7-copia-automatica")
+
+
+def auto_backup():
+    names = adb("shell", "ls", "/sdcard/Backups").split()
+    if len(names) != 1 or not re.fullmatch(r"ParkingMulti-auto-\d{4}-\d\d-\d\d\.zip", names[0]):
+        sys.exit(f"Debería haber una copia automática: {names}")
+    adb("pull", f"/sdcard/Backups/{names[0]}", str(out / "auto.zip"))
+    with zipfile.ZipFile(out / "auto.zip") as copy:
+        return copy.read("data.json").decode()
+
+
+first = auto_backup()
+if "Ibiza" not in first or "Mi coche" not in first:
+    sys.exit("A la copia automática le faltan coches")
+adb("shell", "input", "keyevent", "BACK")
+tap("Mi coche")
+tap("Detalles")
+tap("−1")
+tap("Guardar")
+limit = time.time() + 150
+while auto_backup() == first:
+    if time.time() > limit:
+        sys.exit("La copia automática no se ha puesto al día")
+    time.sleep(5)
+print("Copia automática al día")
 
 crash = adb("logcat", "-d", "-b", "crash")
 if PACKAGE in crash:

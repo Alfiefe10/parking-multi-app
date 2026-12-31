@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alfiefe.parking.BuildConfig
 import com.alfiefe.parking.R
+import com.alfiefe.parking.backup.BackupFolder
 import java.io.File
 import java.time.LocalDate
 
@@ -68,6 +70,8 @@ fun SettingsScreen(model: AppModel) {
             }
         }
 
+        AutoBackupSection(model)
+
         Section(R.string.advanced)
         Explanation(R.string.log_text)
         OutlinedButton(onClick = {
@@ -81,6 +85,34 @@ fun SettingsScreen(model: AppModel) {
             }
         }) { Text(stringResource(R.string.send_log)) }
         Text(BuildConfig.VERSION_NAME, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun AutoBackupSection(model: AppModel) {
+    val context = LocalContext.current
+    val state by model.autoBackup.collectAsStateWithLifecycle()
+    val choose = rememberLauncherForActivityResult(OpenDocumentTree()) { it?.let(model::setBackupFolder) }
+
+    Section(R.string.auto_backup)
+    Text(
+        stringResource(R.string.auto_backup_text, BackupFolder.KEEP),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val backup = state
+    if (backup == null) {
+        OutlinedButton(onClick = { choose.launch(null) }) { Text(stringResource(R.string.choose_folder)) }
+        return
+    }
+    Text(stringResource(R.string.auto_backup_folder, backup.folder))
+    if (backup.failed) Text(stringResource(R.string.auto_backup_failed), color = MaterialTheme.colorScheme.error)
+    backup.savedAt?.let {
+        Text(stringResource(R.string.auto_backup_last, context.whenParked(it, System.currentTimeMillis())))
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { choose.launch(null) }) { Text(stringResource(R.string.change_folder)) }
+        TextButton(onClick = { model.setBackupFolder(null) }) { Text(stringResource(R.string.turn_off)) }
     }
 }
 

@@ -2,7 +2,7 @@
 
 Apunta solo dónde dejas cada coche, para Android e iPhone. Sin cuenta ni servidor: los datos se quedan en el móvil.
 
-**En desarrollo.** Todavía no hay ninguna versión publicada.
+**En desarrollo.** Las [versiones de prueba](https://github.com/Alfiefe10/parking-multi-app/releases) se instalan como «Parking (prueba)», aparte de la app definitiva.
 
 ## Qué hace
 
@@ -10,6 +10,7 @@ Apunta solo dónde dejas cada coche, para Android e iPhone. Sin cuenta ni servid
 - Lleva varios coches, cada uno con su sitio y su historial.
 - Si no está seguro del punto, lo dice y te pregunta. Un corte de Bluetooth en marcha no borra el sitio bueno.
 - Planta y nota para encontrarlo en un garaje.
+- Exporta e importa los datos, y guarda una copia automática en la carpeta que elijas.
 
 En iPhone, el guardado automático necesita una automatización de la app Atajos por cada coche.
 

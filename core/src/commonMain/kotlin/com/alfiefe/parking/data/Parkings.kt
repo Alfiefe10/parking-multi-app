@@ -57,6 +57,9 @@ class Parkings(private val dao: ParkingDao) {
 
     val sites: Flow<List<Site>> = dao.watchSites().map { rows -> rows.map { it.toModel() } }
 
+    /** Avisa al empezar y cada vez que cambia algo que va en la copia. */
+    val changes: Flow<Unit> = combine(dao.watchCars(), dao.watchLatest(), dao.watchSites()) { _, _, _ -> }
+
     fun history(carId: String): Flow<List<Parking>> =
         dao.watchHistory(carId).map { rows -> rows.map { it.toModel() } }
 

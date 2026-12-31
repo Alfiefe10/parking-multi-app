@@ -2,6 +2,7 @@ package com.alfiefe.parking
 
 import android.app.Application
 import android.content.Context
+import com.alfiefe.parking.backup.AutoBackup
 import com.alfiefe.parking.data.EventLog
 import com.alfiefe.parking.detect.Locator
 import com.alfiefe.parking.notify.Notices
@@ -27,6 +28,7 @@ class App : Application() {
     val settings by lazy { Settings(this) }
     val locator by lazy { Locator(this) }
     val notices by lazy { Notices(this) }
+    val autoBackup by lazy { AutoBackup(this) }
     val log by lazy {
         val format = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
         // En la carpeta externa de la app: ninguna otra la ve, pero se puede leer con adb.
@@ -46,6 +48,7 @@ class App : Application() {
                 log.add("Medición sin terminar de ${it.car.name}: queda en duda")
                 notices.saved(it)
             }
+            autoBackup.watch()
         }
     }
 

@@ -6,6 +6,7 @@ import com.alfiefe.parking.model.Parking
 import com.alfiefe.parking.model.Site
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import okio.ByteString.Companion.encodeUtf8
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
@@ -51,11 +52,7 @@ class Backup(
 
     /** Escribe en un fichero aparte y lo renombra al final: nunca deja una copia a medias. */
     suspend fun write(target: Path, appVersion: String, now: Long) {
-        val data = BackupData(
-            cars = dao.cars().map { it.toModel() },
-            parkings = dao.parkings().map { it.toModel() },
-            sites = dao.sites().map { it.toModel() },
-        )
+        val data = current()
         target.parent?.let(files::createDirectories)
         val partial = (target.toString() + ".part").toPath()
         try {
@@ -75,6 +72,16 @@ class Backup(
             files.delete(partial, mustExist = false)
         }
     }
+
+    /** Cambia solo si cambian los datos: sirve para no repetir una copia igual. */
+    suspend fun fingerprint(): String =
+        json.encodeToString(BackupData.serializer(), current()).encodeUtf8().sha256().hex()
+
+    private suspend fun current() = BackupData(
+        cars = dao.cars().map { it.toModel() },
+        parkings = dao.parkings().map { it.toModel() },
+        sites = dao.sites().map { it.toModel() },
+    )
 
     suspend fun restore(source: Path): Restored {
         val zip = runCatching { files.openZip(source) }.getOrNull() ?: return Restored.NotABackup

@@ -24,6 +24,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class BackupTest {
@@ -47,6 +48,18 @@ class BackupTest {
     fun tearDown() {
         opened.forEach { it.db.close() }
         temp.deleteRecursively()
+    }
+
+    @Test
+    fun `la huella solo cambia con los datos`() = runBlocking {
+        val phone = Phone("uno")
+        val car = phone.parkings.addCar("León", listOf(CarLink(LinkKind.BLUETOOTH, "AA")), 1)
+        val before = phone.backup.fingerprint()
+        // Conectarse al coche no es un cambio: no va en la copia.
+        phone.parkings.connected(LinkKind.BLUETOOTH, "AA", 5)
+        assertEquals(before, phone.backup.fingerprint())
+        phone.parkings.parkHere(car.id, Place(40.0, -3.0, 5.0, 10), 10)
+        assertNotEquals(before, phone.backup.fingerprint())
     }
 
     @Test

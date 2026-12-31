@@ -1,6 +1,7 @@
 package com.alfiefe.parking
 
 import android.content.Context
+import android.net.Uri
 import androidx.core.content.edit
 
 class Settings(context: Context) {
@@ -17,4 +18,27 @@ class Settings(context: Context) {
     var streetNames: Boolean
         get() = prefs.getBoolean("calles", legacy.getBoolean("direccion_y_mapa", true))
         set(value) = prefs.edit { putBoolean("calles", value) }
+
+    // --- Copia automática ---
+
+    val backupFolder: Uri? get() = prefs.getString("copia_carpeta", null)?.let(Uri::parse)
+    val backupAt: Long? get() = prefs.getLong("copia_hora", 0).takeIf { it > 0 }
+
+    /** Qué datos llevaba la última: si no han cambiado, no se repite. */
+    val backupMark: String? get() = prefs.getString("copia_huella", null)
+
+    var backupFailed: Boolean
+        get() = prefs.getBoolean("copia_fallida", false)
+        set(value) = prefs.edit { putBoolean("copia_fallida", value) }
+
+    fun setBackupFolder(tree: Uri?) = prefs.edit {
+        listOf("copia_carpeta", "copia_hora", "copia_huella", "copia_fallida").forEach(::remove)
+        if (tree != null) putString("copia_carpeta", tree.toString())
+    }
+
+    fun backupDone(mark: String, at: Long) = prefs.edit {
+        putString("copia_huella", mark)
+        putLong("copia_hora", at)
+        remove("copia_fallida")
+    }
 }
