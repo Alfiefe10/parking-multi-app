@@ -2,12 +2,7 @@ package com.alfiefe.parking
 
 import android.app.Application
 import android.content.Context
-import androidx.room3.Room
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import com.alfiefe.parking.data.Backup
 import com.alfiefe.parking.data.EventLog
-import com.alfiefe.parking.data.ParkingDatabase
-import com.alfiefe.parking.data.Parkings
 import com.alfiefe.parking.detect.Locator
 import com.alfiefe.parking.notify.Notices
 import kotlinx.coroutines.CoroutineScope
@@ -25,16 +20,10 @@ import java.time.format.DateTimeFormatter
 class App : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    private val database by lazy {
-        Room.databaseBuilder<ParkingDatabase>(this, getDatabasePath("parking.db").absolutePath)
-            .setDriver(BundledSQLiteDriver())
-            .setQueryCoroutineContext(Dispatchers.IO)
-            .build()
-    }
-
     val photosDir get() = File(filesDir, "photos")
-    val parkings by lazy { Parkings(database.dao()) }
-    val backup by lazy { Backup(database.dao(), FileSystem.SYSTEM, photosDir.toOkioPath()) }
+    private val storage by lazy { Storage(this, photosDir) }
+    val parkings get() = storage.parkings
+    val backup get() = storage.backup
     val settings by lazy { Settings(this) }
     val locator by lazy { Locator(this) }
     val notices by lazy { Notices(this) }

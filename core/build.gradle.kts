@@ -30,7 +30,7 @@ kotlin {
         commonMain.dependencies {
             api(libs.coroutines.core)
             implementation(libs.serialization.json)
-            implementation(libs.okio)
+            api(libs.okio)
             implementation(libs.room.runtime)
             implementation(libs.sqlite.bundled)
         }
