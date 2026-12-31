@@ -15,3 +15,4 @@ xcuserdata/
 *.p8
 *.keystore
 *.mobileprovision
+dist/

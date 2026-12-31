@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 PACKAGE = "com.alfiefe.parking.prueba"
@@ -91,6 +92,25 @@ shot("4-con-planta")
 tap("Ajustes")
 find("Mis sitios")
 shot("5-ajustes")
+
+# Restaurar una copia de la app anterior compartiéndola.
+with zipfile.ZipFile(out / "copia.zip", "w") as copy:
+    copy.writestr("meta.json", '{"formato":1}')
+    copy.writestr("data/vehicles.json", '{"schema":3,"vehicles":[{"id":"ibiza","name":"Ibiza","btMac":"AA:BB:CC:DD:EE:FF"}]}')
+    copy.writestr("data/history/ibiza.jsonl", '{"vehicleId":"ibiza","t":1700000000000,"lat":40.4,"lon":-3.7}\n')
+adb("push", str(out / "copia.zip"), "/sdcard/Download/copia.zip")
+adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
+time.sleep(3)
+rows = adb("shell", "content", "query", "--uri", "content://media/external/file", "--projection", "_id:_display_name")
+media = re.search(r"_id=(\d+), _display_name=copia\.zip", rows)
+if not media:
+    sys.exit("El emulador no ve la copia")
+adb("shell", "input", "keyevent", "BACK")
+adb("shell", "am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "application/zip", "--grant-read-uri-permission",
+    "--eu", "android.intent.extra.STREAM", f"content://media/external/file/{media.group(1)}",
+    "-n", f"{PACKAGE}/com.alfiefe.parking.ui.MainActivity")
+find("Ibiza")
+shot("6-restaurada")
 
 crash = adb("logcat", "-d", "-b", "crash")
 if PACKAGE in crash:
