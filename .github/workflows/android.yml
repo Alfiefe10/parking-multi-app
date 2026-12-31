@@ -15,7 +15,8 @@ concurrency:
 
 env:
   VERSION_CODE: ${{ github.run_number }}
-  VERSION_NAME: 1.0.0-prueba.${{ github.run_number }}
+  # «beta» y no «prueba»: ObtainX solo ordena las etiquetas habituales en inglés.
+  VERSION_NAME: 1.0.0-beta.${{ github.run_number }}
 
 jobs:
   android:
@@ -110,5 +111,5 @@ jobs:
       - name: Quedarse con las 10 últimas de prueba
         run: |
           gh release list --limit 100 --json tagName,isPrerelease,createdAt \
-            --jq '[.[] | select(.isPrerelease and (.tagName | test("-prueba\\.")))] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' \
+            --jq '[.[] | select(.isPrerelease and (.tagName | test("-(prueba|beta)\\.")))] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' \
             | while read -r tag; do gh release delete "$tag" --yes --cleanup-tag; done
