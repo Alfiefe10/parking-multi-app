@@ -106,19 +106,26 @@ media = re.search(r"_id=(\d+), _display_name=copia\.zip", rows)
 if not media:
     sys.exit("El emulador no ve la copia")
 adb("shell", "input", "keyevent", "BACK")
-uri = f"content://media/external/file/{media.group(1)}"
-share = ["shell", "am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "application/zip",
-         "--eu", "android.intent.extra.STREAM", uri, "-n", f"{PACKAGE}/com.alfiefe.parking.ui.MainActivity"]
-adb(*share)
+
+
+def share(uri):
+    print(adb("shell", "am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "application/zip",
+              "--eu", "android.intent.extra.STREAM", uri, "-n", f"{PACKAGE}/com.alfiefe.parking.ui.MainActivity", "2>&1"))
+
+
+# Sin permiso para leerla, avisa y no se cierra.
+share(f"content://media/external/file/{media.group(1)}")
 find("No se ha podido abrir el archivo")
 
-# Con permiso. Solo el administrador puede prestar a la app un archivo de otro.
+# Desde aquí no se puede prestar a la app un archivo ajeno: se deja la copia donde ya puede leerla.
 adb("root")
 adb("wait-for-device")
-time.sleep(6)  # que se vaya el mensaje anterior
-print(adb(*share, "-d", uri, "--grant-read-uri-permission", "2>&1"))
-for _ in range(3):
-    print([n.get("text") for n in screen() if n.get("text")])
+cache = f"/data/data/{PACKAGE}/cache"
+owner, label = adb("shell", "stat", "-c", "'%u:%g %C'", cache).split()
+adb("shell", f"mkdir -p {cache}/registro && cp /sdcard/Download/copia.zip {cache}/registro/ "
+             f"&& chown -R {owner} {cache}/registro && chcon -R {label} {cache}/registro")
+print(adb("shell", "ls", "-lZ", f"{cache}/registro", "2>&1"))
+share(f"content://{PACKAGE}.fileprovider/registro/copia.zip")
 find("Ibiza")
 shot("6-restaurada")
 
