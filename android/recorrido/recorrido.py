@@ -29,7 +29,12 @@ def screen():
 def find(label, wait=20):
     limit = time.time() + wait
     while time.time() < limit:
-        for node in screen():
+        nodes = screen()
+        # El emulador recién arrancado va lento y a veces se queja otra app: se le dice que espere.
+        if any("isn't responding" in (n.get("text") or "") for n in nodes) and label != "Wait":
+            tap("Wait")
+            continue
+        for node in nodes:
             if label.lower() in ((node.get("text") or "").lower(), (node.get("content-desc") or "").lower()):
                 return node
         time.sleep(1)
@@ -49,6 +54,7 @@ def shot(name):
     (out / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
 
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 print(adb("install", "-r", apk))
 adb("emu", "geo", "fix", "-3.7038", "40.4168")
 adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/com.alfiefe.parking.ui.MainActivity")
