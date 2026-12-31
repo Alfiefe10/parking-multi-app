@@ -29,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -48,7 +47,7 @@ fun Page(
 ) {
     val snackbar = remember { SnackbarHostState() }
     val message by model.message.collectAsStateWithLifecycle()
-    val undoLabel = LocalContext.current.getString(R.string.undo)
+    val undoLabel = stringResource(R.string.undo)
     LaunchedEffect(message) {
         val shown = message ?: return@LaunchedEffect
         val result = snackbar.showSnackbar(shown.text, actionLabel = if (shown.undo != null) undoLabel else null)

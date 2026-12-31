@@ -3,11 +3,10 @@ package com.alfiefe.parking.ui
 import android.Manifest.permission.BLUETOOTH_CONNECT
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alfiefe.parking.R
@@ -68,12 +68,10 @@ fun AddCarScreen(model: AppModel) {
 
 @Composable
 private fun DeviceRow(model: AppModel, device: PairedDevice) {
-    Card(Modifier.fillMaxWidth()) {
-        ListItem(
-            headlineContent = { Text(device.name) },
-            modifier = Modifier.clickable {
-                model.addCar(device.name, CarLink(LinkKind.BLUETOOTH, device.address, device.name))
-            },
-        )
+    Card(
+        onClick = { model.addCar(device.name, CarLink(LinkKind.BLUETOOTH, device.address, device.name)) },
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(device.name, Modifier.padding(16.dp))
     }
 }
