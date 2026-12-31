@@ -69,7 +69,7 @@ suspend fun App.finishParking(id: String, measure: Boolean = true) {
     val known = locator.lastKnown()
     val capture = if (measure) {
         locator.measure(parking.at, known) { provider, place ->
-            log.add("  $provider ±${place.accuracyM?.toInt()} m a los ${(place.at - parking.at) / 1000} s")
+            log.add("  $provider ${place.lat},${place.lon} ±${place.accuracyM?.toInt()} m a los ${(place.at - parking.at) / 1000} s")
         }
     } else {
         Capture(parking.at, known)
@@ -80,7 +80,8 @@ suspend fun App.finishParking(id: String, measure: Boolean = true) {
         log.add("Nada que guardar: el coche ha vuelto a conectar o no se ha movido")
         return
     }
-    log.add("${saved.car.name}: ${saved.parking.status} ${saved.parking.doubt ?: ""} ${saved.parking.place}")
+    val seconds = (System.currentTimeMillis() - parking.at) / 1000
+    log.add("${saved.car.name}: ${saved.parking.status} ${saved.parking.doubt ?: ""} ${saved.parking.place}, a los $seconds s con ${capture.fixes.size} posiciones")
     notices.saved(saved)
     findStreet(saved.parking)
     parkings.parking(id)?.let { notices.saved(saved.copy(parking = it), update = true) }
@@ -89,7 +90,9 @@ suspend fun App.finishParking(id: String, measure: Boolean = true) {
 suspend fun App.findStreet(parking: Parking) {
     val place = parking.place ?: return
     if (!settings.streetNames) return
-    locator.address(place)?.let { parkings.setAddress(parking.id, it) }
+    val street = locator.address(place)
+    log.add("Calle: ${street ?: "sin respuesta"}")
+    street?.let { parkings.setAddress(parking.id, it) }
 }
 
 private fun Context.bluetoothIsOn() = getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true

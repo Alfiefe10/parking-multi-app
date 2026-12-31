@@ -50,7 +50,11 @@ class CarReceiver : BroadcastReceiver() {
     }
 
     private suspend fun App.carConnected(device: BluetoothDevice, now: Long) {
-        val result = parkings.connected(LinkKind.BLUETOOTH, device.address, now) ?: return
+        val result = parkings.connected(LinkKind.BLUETOOTH, device.address, now)
+        if (result == null) {
+            log.add("Conectado un Bluetooth que no es de ningún coche")
+            return
+        }
         log.add("${result.car.name} conectado" + if (result.cancelled != null) ": era un corte, anulo lo guardado" else "")
         result.cancelled?.let { notices.cancel(it.id) }
     }
@@ -58,7 +62,8 @@ class CarReceiver : BroadcastReceiver() {
     private suspend fun App.carDisconnected(kind: LinkKind, key: String, now: Long) {
         val parking = parkings.disconnected(kind, key, now, locator.lastKnown())
         if (parking == null) {
-            parkings.carFor(kind, key)?.let { log.add("${it.name}: aviso repetido de $kind, no guardo otro") }
+            val car = parkings.carFor(kind, key)
+            log.add(if (car == null) "Desconectado por $kind algo que no es de ningún coche" else "${car.name}: aviso repetido de $kind, no guardo otro")
             return
         }
         log.add("Desconectado por $kind; provisional ${parking.place ?: "sin posición"}")

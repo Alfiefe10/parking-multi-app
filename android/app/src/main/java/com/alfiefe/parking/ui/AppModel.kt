@@ -167,11 +167,13 @@ class AppModel(application: Application) : AndroidViewModel(application) {
 
     fun confirm(parking: Parking) = launch {
         parkings.confirm(parking.id, now())
+        app.log.add("Confirmado por el usuario: ${parking.place}")
         app.notices.cancel(parking.id)
     }
 
     fun reject(parking: Parking) = launch {
         parkings.reject(parking.id, now())
+        app.log.add("Rechazado por el usuario: ${parking.place}")
         app.notices.cancel(parking.id)
         _message.value = Message(app.getString(R.string.removed)) { parkings.restore(parking, now()) }
     }

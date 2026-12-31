@@ -121,6 +121,7 @@ class NoticeReceiver : BroadcastReceiver() {
                     Notices.NOTE -> RemoteInput.getResultsFromIntent(intent)?.getCharSequence(Notices.NOTE)
                         ?.let { app.parkings.setNote(id, it.toString(), now) }
                 }
+                app.log.add("Desde el aviso: ${intent.action}")
                 app.notices.cancel(id)
             } finally {
                 pending.finish()

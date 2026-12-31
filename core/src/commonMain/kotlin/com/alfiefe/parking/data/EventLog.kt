@@ -27,6 +27,6 @@ class EventLog(private val files: FileSystem, private val file: Path, private va
     }
 
     private companion object {
-        const val MAX_BYTES = 200_000
+        const val MAX_BYTES = 1_000_000
     }
 }

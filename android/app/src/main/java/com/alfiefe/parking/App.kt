@@ -29,7 +29,9 @@ class App : Application() {
     val notices by lazy { Notices(this) }
     val log by lazy {
         val format = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
-        EventLog(FileSystem.SYSTEM, File(filesDir, "registro.txt").toOkioPath()) { LocalDateTime.now().format(format) }
+        // En la carpeta externa de la app: ninguna otra la ve, pero se puede leer con adb.
+        val folder = getExternalFilesDir(null) ?: filesDir
+        EventLog(FileSystem.SYSTEM, File(folder, "registro.txt").toOkioPath()) { LocalDateTime.now().format(format) }
     }
 
     private val importing = Mutex()
@@ -38,6 +40,7 @@ class App : Application() {
         super.onCreate()
         notices.createChannels()
         scope.launch {
+            log.add("Arranca ${BuildConfig.VERSION_NAME}")
             ready()
             parkings.finishPending(System.currentTimeMillis()).forEach {
                 log.add("Medición sin terminar de ${it.car.name}: queda en duda")
