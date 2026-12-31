@@ -149,6 +149,23 @@ share(f"content://{PACKAGE}.fileprovider/registro/copia.zip")
 find("Ibiza")
 shot("6-restaurada")
 
+# Subirse al coche. El Ibiza de la copia tiene un Bluetooth inventado.
+sdk = Path(os.environ["ANDROID_HOME"])
+newest = lambda pattern: str(max(sdk.glob(pattern), key=lambda p: [int(n) for n in re.findall(r"\d+", p.parts[-2])]))
+source = Path(__file__).with_name("Aviso.java")
+subprocess.run(["javac", "--release", "17", "-cp", newest("platforms/*/android.jar"), "-d", str(out / "aviso"), str(source)], check=True)
+subprocess.run([newest("build-tools/*/d8"), "--min-api", "31", "--output", str(out), str(out / "aviso" / "Aviso.class")], check=True)
+adb("push", str(out / "classes.dex"), "/data/local/tmp/aviso.dex")
+LOG = f"/sdcard/Android/data/{PACKAGE}/files/registro.txt"
+
+
+def car(event):
+    print(adb("shell", "CLASSPATH=/data/local/tmp/aviso.dex", "app_process", "/", "Aviso", PACKAGE, event, "AA:BB:CC:DD:EE:FF", "2>&1"))
+
+
+car("ACL_CONNECTED")
+trip = time.time()
+
 # Copia automática a una carpeta elegida: la primera al elegirla y otra al cambiar algo.
 adb("shell", "mkdir", "-p", "/sdcard/Backups")
 tap("Ajustes")
@@ -185,20 +202,6 @@ while auto_backup() == first:
     time.sleep(5)
 print("Copia automática al día")
 
-# Bajarse del coche con la app cerrada. El Ibiza de la copia tiene un Bluetooth inventado.
-sdk = Path(os.environ["ANDROID_HOME"])
-newest = lambda pattern: str(max(sdk.glob(pattern), key=lambda p: [int(n) for n in re.findall(r"\d+", p.parts[-2])]))
-source = Path(__file__).with_name("Aviso.java")
-subprocess.run(["javac", "--release", "17", "-cp", newest("platforms/*/android.jar"), "-d", str(out / "aviso"), str(source)], check=True)
-subprocess.run([newest("build-tools/*/d8"), "--min-api", "31", "--output", str(out), str(out / "aviso" / "Aviso.class")], check=True)
-adb("push", str(out / "classes.dex"), "/data/local/tmp/aviso.dex")
-LOG = f"/sdcard/Android/data/{PACKAGE}/files/registro.txt"
-
-
-def car(event):
-    print(adb("shell", "CLASSPATH=/data/local/tmp/aviso.dex", "app_process", "/", "Aviso", PACKAGE, event, "AA:BB:CC:DD:EE:FF", "2>&1"))
-
-
 def wait_log(text, times=1, wait=70):
     """Espera a que la app lo apunte, moviendo un poco el GPS: el emulador solo da posición cuando se le manda."""
     limit = time.time() + wait
@@ -211,8 +214,9 @@ def wait_log(text, times=1, wait=70):
     sys.exit(f"La app no ha apuntado «{text}»:\n{log[-3000:]}\n{adb('logcat', '-d', '-b', 'crash')[-3000:]}")
 
 
+# Bajarse con la app cerrada, tras un viaje de más de tres minutos: con menos, la app pregunta.
 adb("shell", "input", "keyevent", "HOME")
-time.sleep(2)
+time.sleep(max(2, trip + 190 - time.time()))
 adb("shell", "am", "kill", PACKAGE)
 time.sleep(1)
 print("Proceso antes del aviso:", adb("shell", "pidof", PACKAGE).strip() or "ninguno")
