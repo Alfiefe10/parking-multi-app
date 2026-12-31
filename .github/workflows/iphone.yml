@@ -37,3 +37,19 @@ jobs:
           xcodebuild -project ParkingMulti.xcodeproj -scheme ParkingMulti \
             -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E 'error:|warning: unre|e: |BUILD|FAILED' || { tail -80 build.log; exit 1; }
+      - name: Arrancarla y hacer una captura
+        run: |
+          mkdir capturas
+          APP=$(find ios/build/Build/Products -name 'ParkingMulti.app' | head -1)
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items(), reverse=True) if 'iOS' in r for d in l if d['name'].startswith('iPhone')))")
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcrun simctl install "$ID" "$APP"
+          PID=$(xcrun simctl launch "$ID" com.alfiefe.parking | awk '{print $2}')
+          sleep 12
+          xcrun simctl io "$ID" screenshot capturas/1-bienvenida.png
+          kill -0 "$PID" || { echo "error: la app se ha cerrado"; find ~/Library/Logs/DiagnosticReports -name 'ParkingMulti*' -exec head -c 6000 {} \;; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-iphone
+          path: capturas

@@ -1,0 +1,82 @@
+"""Recorre la app en un emulador: añade un coche, aparca y guarda capturas.
+
+    python android/recorrido/recorrido.py app.apk capturas/
+"""
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+PACKAGE = "com.alfiefe.parking.prueba"
+apk, out = sys.argv[1], Path(sys.argv[2])
+out.mkdir(parents=True, exist_ok=True)
+
+
+def adb(*args, binary=False):
+    result = subprocess.run(["adb", *args], capture_output=True, timeout=60)
+    return result.stdout if binary else result.stdout.decode(errors="replace")
+
+
+def screen():
+    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
+    text = adb("shell", "cat", "/sdcard/ui.xml")
+    return list(ET.fromstring(text[text.index("<?xml"):]).iter("node")) if "<?xml" in text else []
+
+
+def find(label, wait=20):
+    limit = time.time() + wait
+    while time.time() < limit:
+        for node in screen():
+            if label in (node.get("text"), node.get("content-desc")):
+                return node
+        time.sleep(1)
+    shot("fallo")
+    seen = [n.get("text") for n in screen() if n.get("text")]
+    crash = adb("logcat", "-d", "-b", "crash")
+    sys.exit(f"No aparece «{label}». En pantalla: {seen}\n{crash[-4000:]}")
+
+
+def tap(label):
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", find(label).get("bounds")))
+    adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+
+
+def shot(name):
+    time.sleep(1)
+    (out / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+
+print(adb("install", "-r", apk))
+for permission in ("ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "ACCESS_BACKGROUND_LOCATION", "BLUETOOTH_CONNECT", "POST_NOTIFICATIONS"):
+    adb("shell", "pm", "grant", PACKAGE, f"android.permission.{permission}")
+adb("emu", "geo", "fix", "-3.7038", "40.4168")
+adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/com.alfiefe.parking.ui.MainActivity")
+
+find("Aparca y olvídate")
+shot("1-bienvenida")
+tap("Añadir mi coche")
+shot("2-anadir")
+tap("Sin Bluetooth: lo apunto yo")
+find("Aún no hay ningún sitio guardado")
+tap("He aparcado aquí")
+# El emulador solo da posición cuando se le manda.
+for step in range(12):
+    adb("emu", "geo", "fix", "-3.7038", f"{40.4168 + step * 1e-6:.6f}")
+    time.sleep(1)
+find("Ir al coche", wait=60)
+shot("3-coche")
+tap("Detalles")
+tap("−2")
+tap("Guardar")
+time.sleep(1)
+shot("4-con-planta")
+tap("Ajustes")
+find("Mis sitios")
+shot("5-ajustes")
+
+crash = adb("logcat", "-d", "-b", "crash")
+if PACKAGE in crash:
+    sys.exit(crash)
+print("Recorrido completo")
