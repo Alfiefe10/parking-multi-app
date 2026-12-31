@@ -221,6 +221,8 @@ class AppModel(application: Application) : AndroidViewModel(application) {
                 file.delete()
             }
         }
+        // Lo restaurado se ve en la lista de coches.
+        if (result is Restored.Done) _stack.value = emptyList()
         _message.value = Message(
             when (result) {
                 null -> app.getString(R.string.cannot_open)
