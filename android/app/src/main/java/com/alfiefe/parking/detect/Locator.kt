@@ -5,14 +5,17 @@ import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager.PERMISSION_GRANTED
+import android.location.Address
 import android.location.Geocoder
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.location.LocationRequest
+import android.os.Build
 import android.os.SystemClock
 import com.alfiefe.parking.model.Place
 import com.alfiefe.parking.rules.Capture
+import com.alfiefe.parking.rules.distanceM
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -76,11 +79,11 @@ class Locator(private val context: Context) {
     suspend fun address(place: Place): String? {
         if (!Geocoder.isPresent()) return null
         return withTimeoutOrNull(10_000) {
-            if (android.os.Build.VERSION.SDK_INT >= 33) {
+            if (Build.VERSION.SDK_INT >= 33) {
                 suspendCancellableCoroutine { continuation ->
-                    Geocoder(context).getFromLocation(place.lat, place.lon, 1, object : Geocoder.GeocodeListener {
-                        override fun onGeocode(addresses: MutableList<android.location.Address>) {
-                            if (continuation.isActive) continuation.resume(addresses.firstOrNull()?.street())
+                    Geocoder(context).getFromLocation(place.lat, place.lon, RESULTS, object : Geocoder.GeocodeListener {
+                        override fun onGeocode(addresses: MutableList<Address>) {
+                            if (continuation.isActive) continuation.resume(addresses.streetNear(place))
                         }
 
                         override fun onError(message: String?) {
@@ -90,15 +93,18 @@ class Locator(private val context: Context) {
                 }
             } else {
                 @Suppress("DEPRECATION")
-                runCatching { Geocoder(context).getFromLocation(place.lat, place.lon, 1)?.firstOrNull()?.street() }.getOrNull()
+                runCatching { Geocoder(context).getFromLocation(place.lat, place.lon, RESULTS)?.streetNear(place) }.getOrNull()
             }
         }
     }
 
-    private fun android.location.Address.street(): String? {
-        val road = thoroughfare ?: return getAddressLine(0)?.substringBefore(',')
-        return listOfNotNull(road, subThoroughfare).joinToString(" ")
-    }
+    /** El servicio a veces responde con un lugar a kilómetros: mejor sin calle que con otra. */
+    private fun List<Address>.streetNear(place: Place): String? =
+        filter { it.thoroughfare != null && it.hasLatitude() && it.hasLongitude() }
+            .map { it to distanceM(it.latitude, it.longitude, place.lat, place.lon) }
+            .filter { (_, distance) -> distance <= MAX_STREET_M }
+            .minByOrNull { (_, distance) -> distance }
+            ?.let { (address, _) -> listOfNotNull(address.thoroughfare, address.subThoroughfare).joinToString(" ") }
 
     private fun Location.toPlace() = Place(
         lat = latitude,
@@ -110,6 +116,8 @@ class Locator(private val context: Context) {
 
     private companion object {
         const val MIN_LISTEN_MS = 8_000L
+        const val RESULTS = 5
+        const val MAX_STREET_M = 150.0
         const val MAX_AGE_MS = 10 * 60_000L
     }
 }
