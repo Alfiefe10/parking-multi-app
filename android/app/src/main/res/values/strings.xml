@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Parking Multi</string>
+
+    <!-- Coches -->
+    <string name="cars_title">Mis coches</string>
+    <string name="settings">Ajustes</string>
+    <string name="back">Atrás</string>
+    <string name="add_car">Añadir coche</string>
+    <string name="driving">Conduciendo</string>
+    <string name="never_parked">Aún no hay ningún sitio guardado</string>
+    <string name="at_site">En %1$s</string>
+    <string name="unknown_street">Sitio guardado</string>
+    <string name="without_place">Sin posición</string>
+    <string name="measuring">Buscando el sitio…</string>
+    <string name="level_value">planta %1$s</string>
+    <string name="distance">a %1$s</string>
+    <string name="metres">%1$d m</string>
+    <string name="kilometres">%1$s km</string>
+    <string name="go">Ir</string>
+    <string name="go_to_car">Ir al coche</string>
+    <string name="park_here">He aparcado aquí</string>
+    <string name="show_archived">Ver archivados (%1$d)</string>
+    <string name="hide_archived">Ocultar archivados</string>
+    <string name="welcome_title">Aparca y olvídate</string>
+    <string name="welcome_text">Cuando el móvil se separe del coche, apunto dónde está. Sin cuenta: los datos se quedan en tu móvil.</string>
+    <string name="add_my_car">Añadir mi coche</string>
+    <string name="restore_backup">Restaurar una copia</string>
+
+    <!-- Coche -->
+    <string name="details">Detalles</string>
+    <string name="more_options">Más opciones</string>
+    <string name="send">Enviar</string>
+    <string name="edit_name">Cambiar nombre</string>
+    <string name="save_as_site">Guardar como sitio (casa, trabajo…)</string>
+    <string name="archive">Archivar</string>
+    <string name="unarchive">Dejar de archivar</string>
+    <string name="delete">Eliminar</string>
+    <string name="delete_title">¿Eliminar %1$s?</string>
+    <string name="delete_text">Se borran también sus aparcamientos: %1$d. No se puede deshacer. Si solo quieres quitarlo de la vista, archívalo.</string>
+    <string name="cancel">Cancelar</string>
+    <string name="save">Guardar</string>
+    <string name="history">Antes</string>
+    <string name="yes_here">Sí, está aquí</string>
+    <string name="not_parked">No he aparcado</string>
+    <string name="undo">Deshacer</string>
+    <string name="removed">Quitado</string>
+    <string name="site_name">Nombre del sitio</string>
+    <string name="name">Nombre</string>
+    <string name="doubt_no_signal">No había señal al aparcar: puede no ser el sitio</string>
+    <string name="doubt_weak_signal">La señal era mala: puede no ser el sitio exacto</string>
+    <string name="doubt_bluetooth_off">Se apagó el Bluetooth del móvil. ¿Has aparcado aquí?</string>
+    <string name="doubt_moving">Parece que seguías en marcha. ¿Has aparcado aquí?</string>
+    <string name="doubt_short_trip">Ha sido un viaje muy corto. ¿Has aparcado aquí?</string>
+    <string name="how_to_find">¿Cómo encontrarlo?</string>
+    <string name="level">Planta</string>
+    <string name="note">Nota (plaza, color, columna…)</string>
+    <string name="no_maps_app">No hay ninguna app de mapas</string>
+
+    <!-- Añadir coche -->
+    <string name="which_car">¿Cuál es tu coche?</string>
+    <string name="which_car_text">Elige el Bluetooth del coche. Si no sale, enlázalo primero con el móvil.</string>
+    <string name="other_devices">Otros dispositivos</string>
+    <string name="with_cable">Con cable (Android Auto)</string>
+    <string name="without_bluetooth">Sin Bluetooth: lo apunto yo</string>
+    <string name="my_car">Mi coche</string>
+    <string name="bluetooth_needed">Para ver el Bluetooth de tu coche hace falta el permiso «Dispositivos cercanos».</string>
+    <string name="bluetooth_off">El Bluetooth está apagado. Enciéndelo para ver tu coche.</string>
+    <string name="allow">Permitir</string>
+
+    <!-- Guardado automático -->
+    <string name="auto_title">Guardado automático</string>
+    <string name="auto_ok">Todo bien</string>
+    <string name="auto_no_location">Falta el permiso de ubicación</string>
+    <string name="auto_not_always">Falta elegir «%1$s» en la ubicación</string>
+    <string name="auto_no_bluetooth">Falta el permiso «Dispositivos cercanos»</string>
+    <string name="auto_location_off">La ubicación del móvil está apagada</string>
+    <string name="auto_no_notifications">No puedo avisarte: faltan las notificaciones</string>
+    <string name="fix">Arreglar</string>
+    <string name="always_title">Falta lo más importante</string>
+    <string name="always_text">Cuando te bajes del coche, la app estará cerrada. Para apuntar el sitio, Parking Multi usa tu ubicación aunque la app esté cerrada o no se esté usando. Solo la mira en ese momento.\n\nEn la pantalla siguiente elige «%1$s».</string>
+    <string name="open_permission">Abrir el permiso</string>
+    <string name="by_hand">Prefiero apuntarlo yo</string>
+
+    <!-- Ajustes -->
+    <string name="my_sites">Mis sitios</string>
+    <string name="my_sites_text">Aquí se guarda igual, pero sin avisarte. Se añaden desde un coche aparcado.</string>
+    <string name="street_names">Nombre de la calle</string>
+    <string name="street_names_text">Pregunta la calle por internet. Para eso, la posición del coche sale de tu móvil.</string>
+    <string name="backup">Copia de seguridad</string>
+    <string name="make_backup">Guardar una copia</string>
+    <string name="backup_done">Copia guardada</string>
+    <string name="backup_failed">No se ha podido guardar la copia</string>
+    <string name="restored">Restaurado. Coches: %1$d. Aparcamientos: %2$d.</string>
+    <string name="restored_unlinked">Vuelven sin su Bluetooth, porque ahora es de otro coche: %1$s</string>
+    <string name="not_a_backup">Ese archivo no es una copia de la app</string>
+    <string name="newer_backup">La copia es de una versión más nueva. Actualiza la app primero.</string>
+    <string name="advanced">Avanzado</string>
+    <string name="send_log">Enviar el registro</string>
+    <string name="log_text">Qué ha detectado la app y cuándo. Incluye posiciones.</string>
+
+    <!-- Avisos -->
+    <string name="channel_saved">Aparcamientos guardados</string>
+    <string name="channel_measuring">Mientras busca el sitio</string>
+    <string name="notice_measuring">Apuntando dónde está el coche…</string>
+    <string name="notice_title">%1$s · %2$s</string>
+    <string name="notice_details">Planta o nota</string>
+    <string name="notice_saved_at">Aparcado a las %1$s</string>
+</resources>

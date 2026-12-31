@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+*.iml
+.DS_Store
+/local.properties
+xcuserdata/
+/ios/*.xcodeproj
+/ios/build/
+
+# Claves de firma: nunca en el repositorio, ni cifradas.
+*.jks
+*.p12
+*.p8
+*.keystore
+*.mobileprovision

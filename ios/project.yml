@@ -1,0 +1,39 @@
+name: ParkingMulti
+options:
+  bundleIdPrefix: com.alfiefe
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+targets:
+  ParkingMulti:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alfiefe.parking
+        TARGETED_DEVICE_FAMILY: "1"
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../core/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: $(inherited) -framework Core -lsqlite3
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_CFBundleDisplayName: Parking Multi
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Para apuntar dónde has aparcado y decirte a qué distancia está el coche.
+        INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription: Para apuntar dónde está el coche al bajarte, con la app cerrada. La posición se queda en tu iPhone.
+    preBuildScripts:
+      - name: Core
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          sh gradlew :core:embedAndSignAppleFrameworkForXcode
+schemes:
+  ParkingMulti:
+    build:
+      targets:
+        ParkingMulti: all
