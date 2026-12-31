@@ -115,7 +115,10 @@ find("No se ha podido abrir el archivo")
 # Con permiso. Solo el administrador puede prestar a la app un archivo de otro.
 adb("root")
 adb("wait-for-device")
-print(adb(*share, "-d", uri, "--grant-read-uri-permission"))
+time.sleep(6)  # que se vaya el mensaje anterior
+print(adb(*share, "-d", uri, "--grant-read-uri-permission", "2>&1"))
+for _ in range(3):
+    print([n.get("text") for n in screen() if n.get("text")])
 find("Ibiza")
 shot("6-restaurada")
 
