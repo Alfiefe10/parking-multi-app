@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okio.Path.Companion.toOkioPath
 import java.io.File
+import java.io.IOException
 
 sealed interface Screen {
     data class OneCar(val carId: String) : Screen
@@ -211,14 +212,18 @@ class AppModel(application: Application) : AndroidViewModel(application) {
             try {
                 app.contentResolver.openInputStream(source)?.use { input -> file.outputStream().use { input.copyTo(it) } }
                 app.backup.restore(file.toOkioPath())
-            } catch (_: java.io.IOException) {
-                Restored.NotABackup
+            } catch (error: Exception) {
+                // Sin espacio, o quien lo comparte no ha dado permiso para leerlo.
+                if (error !is IOException && error !is SecurityException) throw error
+                app.log.add("No se puede abrir la copia: $error")
+                null
             } finally {
                 file.delete()
             }
         }
         _message.value = Message(
             when (result) {
+                null -> app.getString(R.string.cannot_open)
                 Restored.NotABackup -> app.getString(R.string.not_a_backup)
                 Restored.FromNewerApp -> app.getString(R.string.newer_backup)
                 is Restored.Done -> buildString {

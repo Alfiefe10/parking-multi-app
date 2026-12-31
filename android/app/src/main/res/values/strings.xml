@@ -94,6 +94,7 @@
     <string name="restored">Restaurado. Coches: %1$d. Aparcamientos: %2$d.</string>
     <string name="restored_unlinked">Vuelven sin su Bluetooth, porque ahora es de otro coche: %1$s</string>
     <string name="not_a_backup">Ese archivo no es una copia de la app</string>
+    <string name="cannot_open">No se ha podido abrir el archivo</string>
     <string name="newer_backup">La copia es de una versión más nueva. Actualiza la app primero.</string>
     <string name="advanced">Avanzado</string>
     <string name="send_log">Enviar el registro</string>

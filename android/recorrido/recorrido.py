@@ -106,12 +106,16 @@ media = re.search(r"_id=(\d+), _display_name=copia\.zip", rows)
 if not media:
     sys.exit("El emulador no ve la copia")
 adb("shell", "input", "keyevent", "BACK")
-# Solo el administrador puede prestar a la app un archivo de otro.
+uri = f"content://media/external/file/{media.group(1)}"
+share = ["shell", "am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "application/zip",
+         "--eu", "android.intent.extra.STREAM", uri, "-n", f"{PACKAGE}/com.alfiefe.parking.ui.MainActivity"]
+adb(*share)
+find("No se ha podido abrir el archivo")
+
+# Con permiso. Solo el administrador puede prestar a la app un archivo de otro.
 adb("root")
 adb("wait-for-device")
-print(adb("shell", "am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "application/zip", "--grant-read-uri-permission",
-    "--eu", "android.intent.extra.STREAM", f"content://media/external/file/{media.group(1)}",
-    "-n", f"{PACKAGE}/com.alfiefe.parking.ui.MainActivity", "2>&1"))
+print(adb(*share, "-d", uri, "--grant-read-uri-permission"))
 find("Ibiza")
 shot("6-restaurada")
 
