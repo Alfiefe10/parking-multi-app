@@ -36,6 +36,8 @@ Solo las pruebas del núcleo, en cualquier equipo con JDK 21:
 
     ./gradlew -PsoloJvm :core:jvmTest
 
+Cómo decide la app, las pruebas y las versiones: [docs/desarrollo.md](docs/desarrollo.md).
+
 ## Licencia
 
 [MPL-2.0](LICENSE)
