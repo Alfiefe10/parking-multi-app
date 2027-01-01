@@ -4,7 +4,7 @@
     python3 android/comparar.py --archivos anterior.txt nueva.txt
 
 Empareja los aparcamientos por hora y dice a cuántos metros están uno del otro,
-cuáles tiene solo una de las dos y qué errores ha apuntado cada una.
+cuáles tiene solo una de las dos, cuáles decidió no guardar la nueva y qué errores ha apuntado cada una.
 """
 import math
 import re
@@ -17,7 +17,9 @@ LOG = "/sdcard/Android/data/{}/files/registro.txt"
 MARGIN = timedelta(minutes=3)
 TIME = r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}) "
 OLD = re.compile(TIME + r"\[(?:captura|manual)\] (?:guardado )?(.+?)(?: ±| en la zona).*?(-?\d+\.\d+),(-?\d+\.\d+)")
-NEW = re.compile(TIME + r"(.+?)(?:, a mano)?: (?:(CONFIRMED|DOUBTFUL) (\w*) ?)?Place\(lat=(-?[\d.E-]+), lon=(-?[\d.E-]+)")
+NEW = re.compile(TIME + r"(.+?)(?:, a mano)?: (?:(CONFIRMED|DOUBTFUL) (\w*) ?)?(?:Place\(lat=(-?[\d.E-]+), lon=(-?[\d.E-]+)|null(?:, a los | de \d))")
+# No dice de qué coche es: solo se puede emparejar por la hora.
+NOT_SAVED = re.compile(TIME + "Nada que guardar")
 TROUBLE = re.compile(r"ERROR|FALLO|Fallo|no deja|no permitido|Sin permiso|sin ubicación|sin terminar|reintento")
 
 
@@ -42,7 +44,12 @@ def old_parkings(text):
 
 def new_parkings(text):
     found = filter(None, map(NEW.match, text.splitlines()))
-    return [(datetime.fromisoformat(m[1]), m[2], (float(m[5]), float(m[6])), m[4] or "") for m in found]
+    return [(datetime.fromisoformat(m[1]), m[2], (float(m[5]), float(m[6])) if m[5] else None, m[4] or "") for m in found]
+
+
+def nearest(times, at):
+    near = [t for t in times if abs(t - at) <= MARGIN]
+    return min(near, key=lambda t: abs(t - at), default=None)
 
 
 def compare(old_text, new_text):
@@ -54,17 +61,28 @@ def compare(old_text, new_text):
     since = max(datetime.fromisoformat(m[1]) for m in starts)
     old, new = ([p for p in parkings if p[0] >= since] for parkings in (old, new))
 
+    not_saved = [datetime.fromisoformat(m[1]) for m in map(NOT_SAVED.match, new_text.splitlines()) if m]
+
     print(f"Desde {since:%Y-%m-%d %H:%M}: anterior {len(old)}, nueva {len(new)}\n")
     distances = []
     for parking in old:
-        near = [p for p in new if p[1] == parking[1] and abs(p[0] - parking[0]) <= MARGIN]
-        if not near:
-            print(f"{parking[0]:%Y-%m-%d %H:%M}  {parking[1]}: SOLO LA ANTERIOR")
+        line = f"{parking[0]:%Y-%m-%d %H:%M}  {parking[1]}:"
+        at = nearest([p[0] for p in new if p[1] == parking[1]], parking[0])
+        if at is None:
+            decided = nearest(not_saved, parking[0])
+            if decided is None:
+                print(line, "SOLO LA ANTERIOR")
+            else:
+                not_saved.remove(decided)
+                print(line, "la nueva decidió no guardarlo (volvió a conectar o no se ha movido)")
             continue
-        match = min(near, key=lambda p: abs(p[0] - parking[0]))
+        match = next(p for p in new if p[0] == at and p[1] == parking[1])
         new.remove(match)
+        if match[2] is None:
+            print(line, f"la nueva lo guardó sin posición {match[3]}".rstrip())
+            continue
         distances.append(distance(parking[2], match[2]))
-        print(f"{parking[0]:%Y-%m-%d %H:%M}  {parking[1]}: a {distances[-1]:.0f} m {match[3]}".rstrip())
+        print(line, f"a {distances[-1]:.0f} m {match[3]}".rstrip())
     for parking in new:
         print(f"{parking[0]:%Y-%m-%d %H:%M}  {parking[1]}: SOLO LA NUEVA {parking[3]}".rstrip())
     if distances:
